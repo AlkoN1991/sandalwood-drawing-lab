@@ -1,3 +1,4 @@
+import {resolveDimensionLabels} from './dimension-label-layout.mjs?v=1';
 // UI only: all measurement and feature snapping is performed by Rust/WASM.
 export function manualController({svgNode,engine,state,bar,root,redraw,onActivate}) {
   const tools=document.createElement('div'); tools.className='manual-tools';tools.hidden=true;
@@ -44,7 +45,7 @@ export function manualController({svgNode,engine,state,bar,root,redraw,onActivat
     if(active&&preview){if(stage===2&&a&&b)render({id:'preview',kind:kind.value,a,b,placement:preview.point},true);
       else if(stage===1&&a){line(ctx.layer,a,preview.point,{'data-edit-handle':'preview',stroke:'#1677e8','stroke-dasharray':'4 4'});}
       if(stage<2)circle(ctx.layer,preview.point,1.8*paperUnit(),{'data-edit-handle':'snap',fill:'white',stroke:'#1677e8','stroke-width':.4*paperUnit(),'pointer-events':'none'});
-    }message();
+    }resolveDimensionLabels(ctx.outer,ctx.view,engine,svgNode);message();
   }
   function mount(outer){
     ctx=null;const view=outer.querySelector('[data-view="front"]'),meta=view?.querySelector('[data-manual-geometry]');if(!view||!meta){if(active)message('Нет 2D-вида');return;}
