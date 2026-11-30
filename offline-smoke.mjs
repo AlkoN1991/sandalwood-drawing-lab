@@ -17,6 +17,15 @@ try{
   await page.goto(pathToFileURL(path.resolve('SandalWood_Drawings.html')).href);
   const load=async()=>{await page.locator('#file').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(model))});await page.waitForFunction(()=>document.querySelector('#status').textContent==='Листов: 2'||document.querySelector('#status').textContent.startsWith('Ошибка:'));assert.equal(await page.locator('#status').textContent(),'Листов: 2');assert.equal(await page.locator('svg[data-paper]').count(),2);assert.ok(await page.locator('#block-1 [data-view="axonometry"] [data-part]').count()>0);assert.ok(await page.locator('#block-1 [data-view="front"] [data-part]').count()>0);};
   await load();
+  assert.equal(await page.locator('.header-left button').count(),2);
+  assert.equal(await page.locator('.header-right #print').count(),1);
+  assert.equal(await page.locator('.bar button').filter({hasText:/^(SVG|⛶)$/}).count(),0);
+  assert.equal(await page.locator('#block-1 .option-row').count(),3);
+  assert.ok((await page.locator('#block-1 .option-row').nth(0).textContent()).includes('Цепочка'));
+  assert.ok((await page.locator('#block-1 .option-row').nth(1).textContent()).includes('Спецификация'));
+  assert.ok(!(await page.locator('body').innerText()).includes('Автономная версия SandalWood'));
+  await page.locator('#block-1 details summary').first().click();
+  await page.screenshot({path:'offline-'+name+'-ui.png',fullPage:false});
   const dl=page.waitForEvent('download');await page.locator('#save-project').click();const settings=await dl;const data=JSON.parse(await fs.readFile(await settings.path(),'utf8'));assert.equal(data.sheets.length,1);assert.equal(data.format,'sandalwood-drawings');
   await page.reload();await load();
   await page.locator('#project-file').setInputFiles({name:'settings.drawings.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await page.waitForFunction(()=>document.querySelector('#save-status').textContent==='Настройки восстановлены');

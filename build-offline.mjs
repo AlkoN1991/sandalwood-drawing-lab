@@ -44,8 +44,7 @@ try{
  const licenses=await Promise.all(['jspdf','svg2pdf.js','@noble/hashes'].map(async n=>{for(const name of ['LICENSE','LICENSE.md','LICENSE.txt']){try{return n+'\n'+await read('node_modules/'+n+'/'+name)}catch{}}throw Error('License missing '+n)}));
  const intro=html.slice(0,html.indexOf('<script type="text/plain" id="wasm-js">'));
  const source=(await read('source-commit.txt')).trim();
- const banner='<div style="background:#e6f3e7;color:#183820;padding:6px 10px;font:12px system-ui">Автономная версия SandalWood Drawings • WASM '+source.slice(0,7)+' • Интернет не требуется</div>';
- const output=intro.replace('<main id="sheets">',banner+'<main id="sheets">')+
+ const output=intro+
   '<!-- Embedded dependency licenses\n'+[...licenses,await fontLicense.text()].join('\n\n').replace(/-->/g,'-- >')+'\n-->\n'+
   '<script type="text/plain" id="wasm-data">'+binary.trim()+'</script>\n<script>'+scriptSafe(js)+'</script>\n<script>'+scriptSafe(svg)+'</script>\n<script type="module">'+scriptSafe(result.outputFiles[0].text)+'</script></html>';
  await fs.writeFile('SandalWood_Drawings.html',output);
