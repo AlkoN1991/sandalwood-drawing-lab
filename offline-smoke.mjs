@@ -49,6 +49,53 @@ try{
   await page.reload();await load();
   await page.locator('#project-file').setInputFiles({name:'settings.drawings.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await page.waitForFunction(()=>document.querySelector('#save-status').textContent==='Настройки восстановлены');
   await page.locator('#print').click();const pd=page.waitForEvent('download',{timeout:90000});await page.getByRole('button',{name:'Скачать PDF',exact:true}).click();const pdf=await pd;const bytes=await fs.readFile(await pdf.path());assert.equal(bytes.subarray(0,5).toString(),'%PDF-');assert.ok(bytes.length>1000);assert.ok(!bytes.includes(Buffer.from('/Subtype /Image')),'PDF must remain vector');await fs.writeFile('offline-'+name+'.pdf',bytes);
-  await page.screenshot({path:'offline-'+name+'.png',fullPage:true});assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);await ctx.close();console.log(name+': offline import, save, restore, vector PDF passed');
+  await page.screenshot({path:'offline-'+name+'.png',fullPage:true});assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
+  // Same deterministic synthetic models and event sequence for baseline and candidate.
+  for(const blockCount of [4,12]){
+   const testModel=structuredClone(model);
+   testModel.orderName='Performance '+blockCount;
+   testModel.parts=[];testModel.blocks=[];testModel.drawings.data.parts=[];testModel.drawings.data.blocks=[];
+   for(let i=0;i<blockCount;i++){
+    const id=String(i+1),partIdxs=[],inst=[];
+    for(let j=0;j<4;j++){
+     const pi=testModel.parts.length,p=structuredClone(panel);p.name=(pi+1)+'-Панель';
+     p.placement.origin={x:i*720,y:0,z:j*100};
+     testModel.parts.push(p);partIdxs.push(pi);inst.push({pi});
+     testModel.drawings.data.parts.push({art:String(pi+1),name:'Панель '+j,mat:'ДСП',T:18,L:700,W:600});
+    }
+    testModel.blocks.push({id,title:id,partIdxs,frontAxis:{x:0,y:0,z:1}});
+    testModel.drawings.data.blocks.push({name:id,inst,hw:[['Конфирмат',4]]});
+   }
+   await page.reload();
+   const begin=performance.now();
+   await page.locator('#file').setInputFiles({name:'performance.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(testModel))});
+   await page.waitForFunction(n=>document.querySelector('#status').textContent==='Листов: '+(n+1)||document.querySelector('#status').textContent.startsWith('Ошибка:'),blockCount,{timeout:120000});
+   assert.equal(await page.locator('#status').textContent(),'Листов: '+(blockCount+1));
+   assert.equal(await page.locator('svg[data-paper]').count(),blockCount+1);
+   const importMs=performance.now()-begin;
+   const measurements=await page.evaluate(()=>{
+    const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
+    const time=fn=>{let t=performance.now();fn();document.querySelector('#sheets').getBoundingClientRect();return performance.now()-t};
+    const flip=(el,v)=>{el.checked=v;el.dispatchEvent(new Event('change',{bubbles:true}))};
+    const result={};
+    for(const key of ['frame','front','fasteners']){
+     const global=document.querySelector('[data-global-setting="'+key+'"]'),local=document.querySelector('#block-1 [data-sheet-setting="'+key+'"]');
+     flip(global,true);flip(local,false);
+     if(!global.indeterminate||global.checked)throw Error('Mixed state failed: '+key);
+     const samples=[];for(let i=0;i<3;i++){samples.push(time(()=>flip(global,true)),time(()=>flip(global,false)))}
+     if([...document.querySelectorAll('[data-sheet-setting="'+key+'"]')].some(x=>x.checked))throw Error('Global state failed: '+key);
+     result[key]=median(samples);flip(global,key!=='frame');
+    }
+    const slider=document.querySelector('#block-1 .scale-control input');
+    result.zoom=median([105,110,100].map(v=>time(()=>{slider.value=v;slider.dispatchEvent(new Event('input',{bubbles:true}))})));
+    result.heapBytes=performance.memory?.usedJSHeapSize??null;
+    return result;
+   });
+   const pdfStart=performance.now();await page.locator('#print').click();const download=page.waitForEvent('download',{timeout:120000});await page.getByRole('button',{name:'Скачать PDF',exact:true}).click();const exported=await download;const pdfBytes=await fs.readFile(await exported.path());assert.equal(pdfBytes.subarray(0,5).toString(),'%PDF-');assert.ok(!pdfBytes.includes(Buffer.from('/Subtype /Image')));
+   console.log('PERF '+JSON.stringify({device:name,blockCount,importMs,pdfMs:performance.now()-pdfStart,...measurements}));
+   assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
+  }
+
+  await ctx.close();console.log(name+': offline import, save, restore, vector PDF passed');
  }
 }finally{await browser.close();}
