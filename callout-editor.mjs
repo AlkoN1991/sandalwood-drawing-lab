@@ -14,7 +14,7 @@ export function calloutController({svgNode,state,toggle,redraw}){
  state.addedCallouts??=[];state.deletedCallouts??=[];
  let mode='move',anchor=null,label='',outer=null,view=null;
  const button=(title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=fn;tools.append(b);return b};
- const input=document.createElement('input');input.placeholder='Номер позиции';input.setAttribute('aria-label','Номер позиции выноски');input.maxLength=20;input.size=12;
+ const input=document.createElement('input');input.placeholder='Номер позиции';input.setAttribute('aria-label','Номер позиции выноски');input.maxLength=120;input.size=12;
  const status=document.createElement('span');status.className='manual-status';
  button('Переместить',()=>setMode('move'));button('Добавить',()=>setMode('add'));button('Удалить',()=>setMode('delete'));button('Отмена',()=>setMode('move'));button('Восстановить удалённые',()=>{state.deletedCallouts=[];setMode('move')});tools.append(input,status);
  function message(){input.hidden=mode!=='add';status.textContent=mode==='move'?'Перетащите начало или подпись выноски':mode==='delete'?'Нажмите выноску для удаления':anchor?'Укажите положение подписи':'Укажите деталь или произвольную точку';}
@@ -40,4 +40,12 @@ export function calloutController({svgNode,state,toggle,redraw}){
   if(mode==='add'){const b=view.getBBox(),hit=svgNode('rect',{x:b.x-60,y:b.y-60,width:b.width+120,height:b.height+120,fill:'transparent','pointer-events':'all','data-edit-handle':'callout-surface'});view.prepend(hit);}
  }
  return {tools,activate,deactivate,mount};
+}
+
+// Fit the label using actual glyph bounds; retain a minimum size for short positions.
+export function calloutBox(b,cx,cy,anchorX){
+ const half=Math.max(16,cx-b.x+5,b.x+b.width-cx+5);
+ const vertical=Math.max(8,cy-b.y+3,b.y+b.height-cy+3);
+ const side=anchorX<cx?-1:1,edge=cx+side*half;
+ return {x:cx-half,y:cy-vertical,width:2*half,height:2*vertical,edge,elbow:edge+side*9};
 }
