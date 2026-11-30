@@ -57,7 +57,8 @@ export function resolveDimensionLabels(outer,view,engine,svgNode){
  obstacles.push(...dimensionStrokes(view,pageMatrix));
  const vb=outer.viewBox.baseVal;
  let result;
- try{result=JSON.parse(engine.layout_dimension_labels(JSON.stringify({gap:.8,bounds:[3,3,vb.width-6,vb.height-6],labels:labels.map(({rect,axis})=>({rect,axis})),obstacles})));}catch(e){console.warn('Dimension label layout:',e);return;}
+ const profile=globalThis.__SW_PROFILE_DATA__,started=profile?performance.now():0;
+ try{result=JSON.parse(engine.layout_dimension_labels(JSON.stringify({gap:.8,bounds:[3,3,vb.width-6,vb.height-6],labels:labels.map(({rect,axis})=>({rect,axis})),obstacles})));}catch(e){console.warn('Dimension label layout:',e);return;}finally{if(profile){const row=profile['dimension-collision-wasm']??={ms:0,count:0};row.ms+=performance.now()-started;row.count++}}
  let unresolved=0;
  labels.forEach(({t,rect},i)=>{
   const o=result[i];if(!o?.resolved){unresolved++;return;}if(Math.hypot(o.dx,o.dy)<.001)return;

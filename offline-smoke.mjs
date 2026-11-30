@@ -11,7 +11,7 @@ const browser=await chromium.launch({headless:true});
 try{
  for(const [name,device] of [['desktop',{viewport:{width:1280,height:900}}],['mobile',devices['Pixel 7']]]){
   const ctx=await browser.newContext({...device,acceptDownloads:true,offline:true});
-  const page=await ctx.newPage();const requests=[],errors=[];
+  await ctx.addInitScript(()=>{globalThis.__SW_PROFILE__=true});const page=await ctx.newPage();const requests=[],errors=[];
   page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url())});page.on('pageerror',e=>errors.push(e.message));
   page.on('dialog',async d=>{if(d.type()==='confirm')await d.accept();else{errors.push(d.message());await d.dismiss()}});
   await page.goto(pathToFileURL(path.resolve('SandalWood_Drawings.html')).href);
@@ -73,6 +73,7 @@ try{
    assert.equal(await page.locator('#status').textContent(),'Листов: '+(blockCount+1));
    assert.equal(await page.locator('svg[data-paper]').count(),blockCount+1);
    const importMs=performance.now()-begin;
+   const phases=await page.evaluate(()=>globalThis.__SW_PROFILE_DATA__);
    const measurements=await page.evaluate(()=>{
     const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
     const time=fn=>{let t=performance.now();fn();document.querySelector('#sheets').getBoundingClientRect();return performance.now()-t};
@@ -105,11 +106,11 @@ try{
     }
     const slider=document.querySelector('#block-1 .scale-control input');
     result.zoom=median([105,110,100].map(v=>time(()=>{slider.value=v;slider.dispatchEvent(new Event('input',{bubbles:true}))})));
-    result.heapBytes=performance.memory?.usedJSHeapSize??null;
+    result.heapBytes=performance.memory?.usedJSHeapSize??null;Object.assign(result,globalThis.__SW_PROFILE_MEMORY__?.()??{});
     return result;
    });
    const pdfStart=performance.now();await page.locator('#print').click();const download=page.waitForEvent('download',{timeout:120000});await page.getByRole('button',{name:'Скачать PDF',exact:true}).click();const exported=await download;const pdfBytes=await fs.readFile(await exported.path());assert.equal(pdfBytes.subarray(0,5).toString(),'%PDF-');assert.ok(!pdfBytes.includes(Buffer.from('/Subtype /Image')));
-   console.log('PERF '+JSON.stringify({device:name,blockCount,importMs,pdfMs:performance.now()-pdfStart,...measurements}));
+   console.log('PERF '+JSON.stringify({device:name,blockCount,importMs,pdfMs:performance.now()-pdfStart,phases,...measurements}));
    assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
   }
 
