@@ -1,5 +1,7 @@
 name: Editor tests
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -9,3 +11,30 @@ jobs:
         with:
           node-version: '22'
       - run: node --test *.test.mjs
+      - name: Install offline build and test dependencies
+        run: npm install --no-save --no-package-lock esbuild@0.25.0 jspdf@2.5.2 svg2pdf.js@2.2.4 @noble/hashes@1.8.0 playwright@1.51.1
+      - name: Assemble single-file HTML
+        run: node build-offline.mjs
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify offline desktop and mobile emulation
+        run: node offline-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SandalWood-Offline
+          path: |
+            SandalWood_Drawings.html
+            offline-*.pdf
+            offline-*.png
+      - name: Publish verified standalone HTML
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add SandalWood_Drawings.html
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish tested offline HTML [skip ci]"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main

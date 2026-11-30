@@ -1,0 +1,26 @@
+// Synthetic test data only. Run the actual file:// HTML with the network disabled.
+import {chromium,devices} from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import path from 'node:path';
+const outline=[[0,0],[600,0],[600,700],[0,700]];
+const panel={name:'1-Боковина',thickness:18,contour:outline.map(([x1,y1],i)=>{const [x2,y2]=outline[(i+1)%4];return {t:'line',x1,y1,x2,y2}}),placement:{origin:{x:0,y:0,z:0},ax:{x:1,y:0,z:0},ay:{x:0,y:1,z:0},az:{x:0,y:0,z:1}}};
+const model={orderName:'Офлайн тест',format:'sandalwood-json',version:2,view:{right:[.70710678,0,-.70710678],up:[-.40824829,.81649658,-.40824829]},parts:[panel],blocks:[{id:'1',title:'1',partIdxs:[0],frontAxis:{x:0,y:0,z:1}}],drawings:{data:{parts:[{art:'1',name:'Боковина',mat:'ДСП',T:18,L:700,W:600}],blocks:[{name:'1',inst:[{pi:0}],hw:[['Конфирмат',4]]}],hw:[['Конфирмат',4]]}}};
+const browser=await chromium.launch({headless:true});
+try{
+ for(const [name,device] of [['desktop',{viewport:{width:1280,height:900}}],['mobile',devices['Pixel 7']]]){
+  const ctx=await browser.newContext({...device,acceptDownloads:true,offline:true});
+  const page=await ctx.newPage();const requests=[],errors=[];
+  page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url())});page.on('pageerror',e=>errors.push(e.message));
+  page.on('dialog',async d=>{if(d.type()==='confirm')await d.accept();else{errors.push(d.message());await d.dismiss()}});
+  await page.goto(pathToFileURL(path.resolve('SandalWood_Drawings.html')).href);
+  const load=async()=>{await page.locator('#file').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(model))});await page.waitForFunction(()=>document.querySelector('#status').textContent==='Листов: 2'||document.querySelector('#status').textContent.startsWith('Ошибка:'));assert.equal(await page.locator('#status').textContent(),'Листов: 2');assert.equal(await page.locator('svg[data-paper]').count(),2);assert.ok(await page.locator('#block-1 [data-view="axonometry"] [data-part]').count()>0);assert.ok(await page.locator('#block-1 [data-view="front"] [data-part]').count()>0);};
+  await load();
+  const dl=page.waitForEvent('download');await page.locator('#save-project').click();const settings=await dl;const data=JSON.parse(await fs.readFile(await settings.path(),'utf8'));assert.equal(data.sheets.length,1);assert.equal(data.format,'sandalwood-drawings');
+  await page.reload();await load();
+  await page.locator('#project-file').setInputFiles({name:'settings.drawings.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await page.waitForFunction(()=>document.querySelector('#save-status').textContent==='Настройки восстановлены');
+  await page.locator('#print').click();const pd=page.waitForEvent('download',{timeout:90000});await page.getByRole('button',{name:'Скачать PDF',exact:true}).click();const pdf=await pd;const bytes=await fs.readFile(await pdf.path());assert.equal(bytes.subarray(0,5).toString(),'%PDF-');assert.ok(bytes.length>1000);assert.ok(!bytes.includes(Buffer.from('/Subtype /Image')),'PDF must remain vector');await fs.writeFile('offline-'+name+'.pdf',bytes);
+  await page.screenshot({path:'offline-'+name+'.png',fullPage:true});assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);await ctx.close();console.log(name+': offline import, save, restore, vector PDF passed');
+ }
+}finally{await browser.close();}
