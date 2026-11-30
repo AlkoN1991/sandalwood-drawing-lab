@@ -114,6 +114,23 @@ try{
    assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
   }
 
+  // Delete a block and the cover, retain the original model and persist the excluded sheets.
+  const beforeDelete=await page.locator('svg[data-paper]').count();
+  await page.getByRole('button',{name:'Удалить лист: Блок 1',exact:true}).click();
+  assert.equal(await page.locator('#block-1').count(),0);
+  assert.equal(await page.locator('svg[data-paper]').count(),beforeDelete-1);
+  await page.getByRole('button',{name:'Удалить лист: Титульный лист',exact:true}).click();
+  assert.equal(await page.locator('svg[data-paper]').count(),beforeDelete-2);
+  const deletionDownload=page.waitForEvent('download');await page.locator('#save-project').click();
+  const deletedProject=JSON.parse(await fs.readFile(await (await deletionDownload).path(),'utf8'));
+  assert.equal(deletedProject.coverDeleted,true);assert.equal(deletedProject.sheets.find(([id])=>id==='1')[1].deleted,true);assert.equal(deletedProject.sheets.length,12);
+  await page.locator('#project-file').setInputFiles({name:'deleted.drawings.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(deletedProject))});
+  await page.waitForFunction(()=>document.querySelector('#save-status').textContent==='Настройки восстановлены');
+  assert.equal(await page.locator('svg[data-paper]').count(),beforeDelete-2);
+  assert.equal(await page.locator('#block-1').count(),0);
+  await page.locator('#print').click();const fewerPdf=page.waitForEvent('download',{timeout:120000});await page.getByRole('button',{name:'Скачать PDF',exact:true}).click();const fewerBytes=await fs.readFile(await (await fewerPdf).path());assert.equal((fewerBytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,beforeDelete-2);
+  await page.screenshot({path:'offline-'+name+'-deleted.png',fullPage:false});
+  assert.deepEqual(errors,[]);
   await ctx.close();console.log(name+': offline import, save, restore, vector PDF passed');
  }
 }finally{await browser.close();}
