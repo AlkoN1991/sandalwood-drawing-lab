@@ -39,7 +39,7 @@ export function calloutController({svgNode,state,toggle,redraw}){
   // Empty space inside the view must also be selectable.
   if(mode==='add'){const b=view.getBBox(),hit=svgNode('rect',{x:b.x-60,y:b.y-60,width:b.width+120,height:b.height+120,fill:'transparent','pointer-events':'all','data-edit-handle':'callout-surface'});view.prepend(hit);}
  }
- return {tools,activate,deactivate,mount};
+ return {tools,activate,deactivate,mount,unmount(){outer=null;view=null;anchor=null;}};
 }
 
 // Fit the label using actual glyph bounds; retain a minimum size for short positions.
