@@ -25,6 +25,17 @@ try{
   assert.ok((await page.locator('#block-1 .option-row').nth(1).textContent()).includes('Спецификация'));
   assert.ok(!(await page.locator('body').innerText()).includes('Автономная версия SandalWood'));
   await page.locator('#block-1 details summary').first().click();
+  const block=page.locator('#block-1');
+  const scale=block.locator('.scale-control input').nth(1);
+  const labels=()=>block.locator('[data-view="front"] text').evaluateAll(nodes=>nodes.map(t=>[t.textContent,t.getAttribute('transform')]));
+  const zoom=async value=>{await scale.evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},String(value));};
+  await zoom(105);const normal=await labels();
+  assert.ok(normal.length>0,'Dimension labels must exist');
+  await block.getByRole('button',{name:'Переместить виды',exact:true}).click();
+  await zoom(100);await zoom(105);
+  assert.deepEqual(await labels(),normal,'Drag hit targets must not change label positions at identical zoom');
+  await block.getByRole('button',{name:'Готово',exact:true}).click();
+  assert.deepEqual(await labels(),normal,'Leaving move mode preserves labels');
   await page.screenshot({path:'offline-'+name+'-ui.png',fullPage:false});
   const dl=page.waitForEvent('download');await page.locator('#save-project').click();const settings=await dl;const data=JSON.parse(await fs.readFile(await settings.path(),'utf8'));assert.equal(data.sheets.length,1);assert.equal(data.format,'sandalwood-drawings');
   await page.reload();await load();

@@ -52,7 +52,8 @@ export function resolveDimensionLabels(outer,view,engine,svgNode){
  const candidates=[...view.querySelectorAll('text')].filter(t=>!t.closest('[data-edit-handle],[data-role="callout"]')&&/^-?\d+(?:[.,]\d+)?$/.test(t.textContent.trim()));
  const labels=candidates.map(t=>({t,rect:boxInPage(t),axis:/rotate\(-?90/.test(t.getAttribute('transform')||'')?'vertical':'horizontal'})).filter(x=>x.rect);
  if(!labels.length)return;
- const obstacles=[...outer.querySelectorAll('[data-role="specification"],[data-layout-view="axonometry"],[data-role="callout"]')].map(boxInPage).filter(Boolean);
+ // Measure the drawing, never the transparent drag hit rectangle in its wrapper.
+ const obstacles=[...outer.querySelectorAll('[data-role="specification"],[data-layout-view="axonometry"] > [data-view="axonometry"],[data-role="callout"]')].map(boxInPage).filter(Boolean);
  obstacles.push(...dimensionStrokes(view,pageMatrix));
  const vb=outer.viewBox.baseVal;
  let result;
