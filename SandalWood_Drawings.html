@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SandalWood Rust Lab</title><style>body{margin:0;background:#dce2e8;font:14px system-ui;color:#233345}header{position:sticky;top:0;background:#233345;color:white;padding:10px;z-index:2}main{max-width:1400px;margin:auto;padding:8px}section{margin-bottom:18px}summary,button,select,input{font:inherit}button,select{padding:7px} .bar{display:flex;align-items:center;gap:8px;padding:6px;background:white}.bar{flex-wrap:wrap}.bar b{flex:1}.manual-tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px;background:white;padding:6px}.manual-tools[hidden]{display:none}.manual-status{font-size:12px}@media print{.manual-tools,[data-edit-handle]{display:none!important}}details{background:white;padding:8px}label{display:inline-flex;gap:5px;margin:6px}svg{width:100%;height:auto;display:block;background:white}svg text,svg tspan{font-family:NotoSans, sans-serif !important}path.selected{stroke:#1677e8!important;stroke-width:2!important}polygon.selected{fill:#1677e8!important;fill-opacity:.35!important}g.selected>rect{fill:#cfe6ff!important}g.selected>path{stroke:#1677e8!important}path[data-part]{pointer-events:stroke}polygon[data-part]{pointer-events:all}@media print{header,.bar,details{display:none!important}html,body,main{padding:0;margin:0;max-width:none;background:white}section{break-after:page;break-inside:avoid;margin:0;padding:0}section:last-child{break-after:auto}section svg[data-paper]{width:var(--paper-w)!important;height:var(--paper-h)!important;max-width:none!important} .selected{stroke:inherit!important;fill:inherit!important}}</style><header><input id="file" type="file" accept=".json"><button id="print">PDF / Печать</button><button id="save-project" disabled>Сохранить чертежи</button><button id="open-project">Открыть настройки</button><input id="project-file" type="file" accept=".json" hidden><span id="save-status" aria-live="polite"></span><span id="status"></span></header><div style="background:#e6f3e7;color:#183820;padding:6px 10px;font:12px system-ui">Автономная версия SandalWood Drawings • WASM 3cd7fc3 • Интернет не требуется</div><main id="sheets"></main><!-- Embedded dependency licenses
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SandalWood Rust Lab</title><style>body{margin:0;background:#dce2e8;font:14px system-ui;color:#233345}header{position:sticky;top:0;background:#233345;color:white;padding:10px;z-index:2}main{max-width:1400px;margin:auto;padding:8px}section{margin-bottom:18px}summary,button,select,input{font:inherit}button,select{padding:7px} .bar{display:flex;align-items:center;gap:8px;padding:6px;background:white}.bar{flex-wrap:wrap}.bar b{flex:1}.manual-tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px;background:white;padding:6px}.manual-tools[hidden]{display:none}.manual-status{font-size:12px}@media print{.manual-tools,[data-edit-handle]{display:none!important}}details{background:white;padding:8px}label{display:inline-flex;gap:5px;margin:6px}svg{width:100%;height:auto;display:block;background:white}svg text,svg tspan{font-family:NotoSans, sans-serif !important}path.selected{stroke:#1677e8!important;stroke-width:2!important}polygon.selected{fill:#1677e8!important;fill-opacity:.35!important}g.selected>rect{fill:#cfe6ff!important}g.selected>path{stroke:#1677e8!important}path[data-part]{pointer-events:stroke}polygon[data-part]{pointer-events:all}@media print{header,.bar,details{display:none!important}html,body,main{padding:0;margin:0;max-width:none;background:white}section{break-after:page;break-inside:avoid;margin:0;padding:0}section:last-child{break-after:auto}section svg[data-paper]{width:var(--paper-w)!important;height:var(--paper-h)!important;max-width:none!important} .selected{stroke:inherit!important;fill:inherit!important}}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 10px}.header-left,.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.header-right{justify-content:flex-end;margin-left:auto}.header-right #file{max-width:100%;width:260px}.header-right span{font-size:12px;overflow-wrap:anywhere}.icon-button{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:transparent;color:white;border:1px solid #657688;border-radius:4px;padding:5px}.icon-button:disabled{opacity:.45}.toolbar-icon{width:22px;height:22px;background:transparent;flex:none}.header-right button{border-radius:4px;padding:6px 10px}.sheet-options{display:grid;gap:4px;padding:5px 0 2px}.option-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:28px}.option-row label{margin:0;align-items:center;white-space:nowrap;gap:5px}.option-row button,.option-row select{padding:4px 7px;border:1px solid #aeb7c0;border-radius:4px;background:#f8fafc;color:inherit}.rotation-controls{display:flex;align-items:center;gap:3px;white-space:nowrap}.rotation-controls span{font-size:11px;color:#64748b}.scale-control input[type=range]{width:110px;margin:0}.scale-control span{min-width:35px;font-variant-numeric:tabular-nums}details{padding:6px 8px}.bar button{padding:5px 8px}@media(max-width:600px){header{gap:5px}.header-right{gap:5px}.header-right #file{width:200px}.option-row{gap:6px 10px}.scale-control input[type=range]{width:90px}.bar{gap:4px}.bar button{font-size:12px}}@media print{header{display:none!important}}</style><header><div class="header-left"><button id="open-project" class="icon-button" title="Открыть настройки" aria-label="Открыть настройки"><svg class="toolbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v2M3 7h17l-3 12H3z"/></svg></button><button id="save-project" class="icon-button" title="Сохранить чертежи" aria-label="Сохранить чертежи" disabled><svg class="toolbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3h13l3 3v15H4zM8 3v7h8V3M8 21v-7h8v7"/></svg></button><input id="project-file" type="file" accept=".json" hidden></div><div class="header-right"><button id="print">PDF</button><input id="file" type="file" accept=".json"><span id="save-status" aria-live="polite"></span><span id="status"></span></div></header><main id="sheets"></main><!-- Embedded dependency licenses
 jspdf
 Copyright
 (c) 2010-2021 James Hall, https://github.com/MrRio/jsPDF
@@ -619,7 +619,7 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// .offline-m4drWz/embedded-wasm.mjs
+// .offline-VKeOAn/embedded-wasm.mjs
 var embedded_wasm_exports = {};
 __export(embedded_wasm_exports, {
   default: () => __wbg_init,
@@ -939,7 +939,7 @@ async function __wbg_init_once(module_or_path) {
   return __wbg_finalize_init(instance, module);
 }
 
-// .offline-m4drWz/vector-pdf.mjs?v=2
+// .offline-VKeOAn/vector-pdf.mjs?v=2
 var fontsPromise;
 var facePromise;
 async function libraries() {
@@ -1028,7 +1028,7 @@ async function createVectorPdf(pages) {
   return pdf;
 }
 
-// .offline-m4drWz/auto-layout.mjs?v=2
+// .offline-VKeOAn/auto-layout.mjs?v=2
 function fitViews(bounds, region, vertical) {
   const { x, y, w, h } = region, n = bounds.length, gap = n > 1 ? 5 : 0;
   if (!n) return [];
@@ -1076,7 +1076,7 @@ function chooseLayout({ w, h, top = 5, portrait, bounds, mode = "auto", hasTable
   return best;
 }
 
-// .offline-m4drWz/callout-editor.mjs?v=2
+// .offline-VKeOAn/callout-editor.mjs?v=2
 function restoreCallouts(outer, state, svgNode2) {
   const view = outer.querySelector('[data-view="axonometry"]');
   if (!view) return;
@@ -1214,7 +1214,7 @@ function calloutBox(b, cx, cy, anchorX) {
   return { x: cx - half, y: cy - vertical, width: 2 * half, height: 2 * vertical, edge, elbow: edge + side * 9 };
 }
 
-// .offline-m4drWz/dimension-label-layout.mjs?v=2
+// .offline-VKeOAn/dimension-label-layout.mjs?v=2
 function mapBox(b, m) {
   const p = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
   const xs = p.map((x) => x[0]), ys = p.map((x) => x[1]);
@@ -1336,7 +1336,7 @@ function resolveDimensionLabels(outer, view, engine2, svgNode2) {
   else delete view.dataset.unresolvedDimensionLabels;
 }
 
-// .offline-m4drWz/manual-dimensions.mjs?v=3cd7fc3-lines
+// .offline-VKeOAn/manual-dimensions.mjs?v=3cd7fc3-lines
 function manualController({ svgNode: svgNode2, engine: engine2, state, bar, root, redraw, onActivate }) {
   const tools = document.createElement("div");
   tools.className = "manual-tools";
@@ -1926,7 +1926,7 @@ var sha256 = /* @__PURE__ */ createHasher(() => new SHA256());
 // node_modules/@noble/hashes/esm/sha256.js
 var sha2562 = sha256;
 
-// .offline-m4drWz/drawing-project.mjs?v=1
+// .offline-VKeOAn/drawing-project.mjs?v=1
 var FORMAT = "sandalwood-drawings";
 var VERSION = 1;
 var keys = ["orientation", "frame", "stamp", "front", "layout", "axonZoom", "frontZoom", "frontAngle", "offsets", "bom", "hardware", "fasteners", "chain", "baseline", "dimensions", "transparency", "manualDimensions", "calloutPositions", "addedCallouts", "deletedCallouts"];
@@ -1990,7 +1990,7 @@ function parseProject(source, hash, ids) {
   return p;
 }
 
-// .offline-m4drWz/sheet-order.mjs
+// .offline-VKeOAn/sheet-order.mjs
 function compareBlocks(a, b) {
   const x = String(a.title ?? a.name ?? ""), y = String(b.title ?? b.name ?? "");
   const numeric = /^\d+(\.\d+)*$/;
@@ -2009,7 +2009,7 @@ function orderedBlocks(model2) {
   return [...model2.blocks ?? []].sort(compareBlocks);
 }
 
-// .offline-m4drWz/sheet-settings.mjs
+// .offline-VKeOAn/sheet-settings.mjs
 var formats = Object.freeze({ A4: [210, 297] });
 function defaults() {
   return { format: "A4", orientation: "land", frame: false, stamp: false, bom: true, dimensions: true, baseline: true, chain: false, transparency: 85, hardware: true, fasteners: true, isoScale: 1, frontScale: 1, frontAngle: null, isoOffset: [0, 0], frontOffset: [0, 0], manualDimensions: [], callouts: [] };
@@ -2022,7 +2022,7 @@ function renderOptions(s) {
   return [s.bom ? "" : "--no-bom", s.hardware ? "" : "--no-hardware", s.fasteners ? "" : "--no-fasteners", s.chain ? "--chain" : "", s.baseline ? "--base" : "", s.frontAngle === null ? "" : "--front-angle=" + s.frontAngle, "--transparency=" + s.transparency].filter(Boolean).join(" ");
 }
 
-// .offline-m4drWz/entry.mjs
+// .offline-VKeOAn/entry.mjs
 var sheets = document.querySelector("#sheets");
 var status = document.querySelector("#status");
 var model;
@@ -2093,17 +2093,6 @@ function selection(root) {
     }
     tap = null;
   };
-}
-function exportSvg(root, name) {
-  let clone2 = root.querySelector("svg").cloneNode(true);
-  clone2.querySelectorAll("[data-edit-handle],[data-move-handle]").forEach((e) => e.remove());
-  clone2.querySelectorAll(".selected").forEach((e) => e.classList.remove("selected"));
-  let url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone2)], { type: "image/svg+xml" }));
-  let a = document.createElement("a");
-  a.href = url;
-  a.download = name + ".svg";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1e3);
 }
 function data() {
   let d = model.drawings?.data;
@@ -2397,13 +2386,6 @@ function mount(b) {
   let title = document.createElement("b");
   title.textContent = "\u0411\u043B\u043E\u043A " + name + (mult > 1 ? " (" + mult + " \u0448\u0442.)" : "");
   bar.append(title);
-  let full = document.createElement("button");
-  full.textContent = "\u26F6";
-  full.onclick = () => section.requestFullscreen?.();
-  let exp = document.createElement("button");
-  exp.textContent = "SVG";
-  exp.onclick = () => exportSvg(root, name);
-  bar.append(full, exp);
   let move = document.createElement("button");
   move.textContent = "\u041F\u0435\u0440\u0435\u043C\u0435\u0441\u0442\u0438\u0442\u044C \u0432\u0438\u0434\u044B";
   move.setAttribute("aria-pressed", "false");
@@ -2441,7 +2423,8 @@ function mount(b) {
     move.setAttribute("aria-pressed", "false");
     call.textContent = "\u0412\u044B\u043D\u043E\u0441\u043A\u0438";
   } });
-  details.innerHTML = "<summary>\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043B\u0438\u0441\u0442\u0430</summary>";
+  details.innerHTML = '<summary>\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043B\u0438\u0441\u0442\u0430</summary><div class="sheet-options"><div class="option-row"></div><div class="option-row"></div><div class="option-row"></div></div>';
+  const [row1, row2, row3] = details.querySelectorAll(".option-row");
   section.append(bar, manual.tools, callout.tools, details, root);
   sheets.append(section);
   function draw() {
@@ -2545,11 +2528,14 @@ function mount(b) {
       s[key] = values ? a.value : a.checked;
       draw();
     };
-    details.append(l);
+    (["orientation", "layout", "frame", "front", "chain", "baseline"].includes(key) ? row1 : row2).append(l);
   }
   field("\u041E\u0440\u0438\u0435\u043D\u0442\u0430\u0446\u0438\u044F", "orientation", ["land", "port"]);
+  field("\u041A\u043E\u043C\u043F\u043E\u043D\u043E\u0432\u043A\u0430", "layout", ["auto", "side", "stack"]);
   field("\u0420\u0430\u043C\u043A\u0430", "frame");
-  field("2D \u0432\u0438\u0434", "front");
+  field("2D", "front");
+  field("\u0426\u0435\u043F\u043E\u0447\u043A\u0430", "chain");
+  field("\u0411\u0430\u0437\u0430", "baseline");
   {
     let l = document.createElement("div"), out = document.createElement("span");
     l.append("\u041F\u043E\u0432\u043E\u0440\u043E\u0442 2D: ");
@@ -2566,19 +2552,19 @@ function mount(b) {
     }
     out.textContent = s.frontAngle ? "\u0410\u0432\u0442\u043E + " + s.frontAngle + "\xB0" : "\u0410\u0432\u0442\u043E";
     l.append(out);
-    details.append(l);
+    l.className = "rotation-controls";
+    row2.append(l);
   }
   {
     let reset = document.createElement("button");
-    reset.textContent = "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u043F\u043E\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0432\u0438\u0434\u043E\u0432";
+    reset.textContent = "\u0421\u0431\u0440\u043E\u0441 \u043F\u043E\u043B\u043E\u0436\u0435\u043D\u0438\u044F";
     reset.onclick = () => {
       s.offsets = {};
       draw();
     };
-    details.append(reset);
+    row2.append(reset);
   }
-  field("\u041A\u043E\u043C\u043F\u043E\u043D\u043E\u0432\u043A\u0430", "layout", ["auto", "side", "stack"]);
-  for (let [label, key] of [["\u041C\u0430\u0441\u0448\u0442\u0430\u0431 \u0430\u043A\u0441\u043E\u043D\u043E\u043C\u0435\u0442\u0440\u0438\u0438", "axonZoom"], ["\u041C\u0430\u0441\u0448\u0442\u0430\u0431 2D", "frontZoom"]]) {
+  for (let [label, key] of [["\u041C\u0430\u0441\u0448\u0442\u0430\u0431 3D", "axonZoom"], ["\u041C\u0430\u0441\u0448\u0442\u0430\u0431 2D", "frontZoom"]]) {
     let l = document.createElement("label"), a = document.createElement("input");
     a.type = "range";
     a.min = 50;
@@ -2593,13 +2579,12 @@ function mount(b) {
       draw();
     };
     l.append(label, a, out);
-    details.append(l);
+    l.className = "scale-control";
+    row3.append(l);
   }
   field("\u0421\u043F\u0435\u0446\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u044F", "bom");
   field("\u0424\u0443\u0440\u043D\u0438\u0442\u0443\u0440\u0430", "hardware");
   field("\u041A\u0440\u0435\u043F\u0451\u0436", "fasteners");
-  field("\u0426\u0435\u043F\u043E\u0447\u043A\u0430", "chain");
-  field("\u0411\u0430\u0437\u0430", "baseline");
   editSpec(details, groupsFor(name));
   redraws.push(draw);
   draw();
