@@ -17,6 +17,14 @@ try{
   await page.goto(pathToFileURL(path.resolve('SandalWood_Drawings.html')).href);
   const load=async()=>{await page.locator('#file').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(model))});await page.waitForFunction(()=>document.querySelector('#status').textContent==='Листов: 2'||document.querySelector('#status').textContent.startsWith('Ошибка:'));assert.equal(await page.locator('#status').textContent(),'Листов: 2');assert.equal(await page.locator('svg[data-paper]').count(),2);assert.ok(await page.locator('#block-1 [data-view="axonometry"] [data-part]').count()>0);assert.ok(await page.locator('#block-1 [data-view="front"] [data-part]').count()>0);};
   await load();
+  for(const key of ['frame','front','fasteners']){
+   const global=page.locator('[data-global-setting="'+key+'"]'),local=page.locator('#block-1 [data-sheet-setting="'+key+'"]');
+   await global.setChecked(true);assert.equal(await local.isChecked(),true);
+   await global.setChecked(false);assert.equal(await local.isChecked(),false);
+   await local.evaluate(el=>{el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));});
+   assert.equal(await global.isChecked(),true);
+   await global.setChecked(key!=='frame');
+  }
   assert.equal(await page.locator('.header-left button').count(),2);
   assert.equal(await page.locator('.header-right #print').count(),1);
   assert.equal(await page.locator('.bar button').filter({hasText:/^(SVG|⛶)$/}).count(),0);
