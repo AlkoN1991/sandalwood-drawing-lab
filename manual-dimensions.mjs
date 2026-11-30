@@ -1,4 +1,4 @@
-import {resolveDimensionLabels} from './dimension-label-layout.mjs?v=1';
+import {resolveDimensionLabels} from './dimension-label-layout.mjs?v=2';
 // UI only: all measurement and feature snapping is performed by Rust/WASM.
 export function manualController({svgNode,engine,state,bar,root,redraw,onActivate}) {
   const tools=document.createElement('div'); tools.className='manual-tools';tools.hidden=true;
