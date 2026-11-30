@@ -131,6 +131,21 @@ try{
   await page.locator('#print').click();const fewerPdf=page.waitForEvent('download',{timeout:120000});await page.getByRole('button',{name:'Скачать PDF',exact:true}).click();const fewerBytes=await fs.readFile(await (await fewerPdf).path());assert.equal((fewerBytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,beforeDelete-2);
   await page.screenshot({path:'offline-'+name+'-deleted.png',fullPage:false});
   assert.deepEqual(errors,[]);
+  if(name==='mobile'){
+   const large=structuredClone(model);large.orderName='20 sheets virtual';large.parts=[];large.blocks=[];large.drawings.data.parts=[];large.drawings.data.blocks=[];
+   for(let i=0;i<19;i++){const id=String(i+1),partIdxs=[],inst=[];for(let j=0;j<4;j++){const pi=large.parts.length,p=structuredClone(panel);p.name=String(pi+1)+'-Панель';p.placement.origin={x:i*720,y:0,z:j*100};large.parts.push(p);partIdxs.push(pi);inst.push({pi});large.drawings.data.parts.push({art:String(pi+1),name:p.name,mat:'ДСП',T:18,L:700,W:600});}large.blocks.push({id,title:id,partIdxs,frontAxis:{x:0,y:0,z:1}});large.drawings.data.blocks.push({name:id,inst,hw:[['Конфирмат',4]]});}
+   await page.reload();await page.locator('#file').setInputFiles({name:'virtual.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(large))});
+   await page.waitForFunction(()=>document.querySelector('#status').textContent==='Листов: 20',{},{timeout:120000});
+   assert.equal(await page.locator('#sheets > section').count(),20);
+   await page.locator('#cover svg[data-paper]').waitFor({timeout:120000});
+   assert.equal(await page.locator('#file').isEnabled(),true);
+   for(const id of [1,8,15,19,1]){await page.locator('#block-'+id).evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await page.locator('#block-'+id+' svg[data-paper]').waitFor({timeout:120000});assert.ok(await page.locator('svg[data-paper]').count()<=3);}
+   await page.locator('[data-global-setting="frame"]').setChecked(true);
+   await page.locator('#block-19').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await page.locator('#block-19 [data-sheet-frame]').waitFor({timeout:120000});
+   await page.screenshot({path:'offline-mobile-virtual.png'});
+   await page.locator('#print').click();const streamed=page.waitForEvent('download',{timeout:120000});await page.getByRole('button',{name:'Скачать PDF',exact:true}).click();const bytes=await fs.readFile(await (await streamed).path());assert.equal((bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,20);assert.ok(!bytes.includes(Buffer.from('/Subtype /Image')));
+   assert.deepEqual(errors,[]);console.log('20-sheet virtual mode, scroll, frame and streamed PDF passed');
+  }
   await ctx.close();console.log(name+': offline import, save, restore, vector PDF passed');
  }
 }finally{await browser.close();}

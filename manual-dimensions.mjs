@@ -59,5 +59,5 @@ export function manualController({svgNode,engine,state,bar,root,redraw,onActivat
     view.addEventListener('pointercancel',()=>{drag=null;preview=null;paint()});
     view.addEventListener('pointerleave',()=>{if(!drag){preview=null;paint()}});
   }
-  return {tools,deactivate,mount};
+  return {tools,deactivate,mount,unmount(){reset();ctx=null;}};
 }
