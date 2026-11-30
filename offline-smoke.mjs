@@ -86,6 +86,23 @@ try{
      if([...document.querySelectorAll('[data-sheet-setting="'+key+'"]')].some(x=>x.checked))throw Error('Global state failed: '+key);
      result[key]=median(samples);flip(global,key!=='frame');
     }
+    const cover=document.querySelector('#sheets > section svg[data-paper]');
+    const allPapers=()=>[...document.querySelectorAll('svg[data-paper]')];
+    const before=allPapers();
+    const frame=document.querySelector('[data-global-setting="frame"]');
+    flip(frame,true);
+    if(allPapers().some((el,i)=>el!==before[i]))throw Error('Frame rebuilt a paper');
+    if(document.querySelectorAll('[data-sheet-frame]').length!==before.length-1)throw Error('Frame count mismatch');
+    flip(frame,false);
+    if(document.querySelectorAll('[data-sheet-frame]').length)throw Error('Frame removal mismatch');
+    for(const key of ['front','fasteners']){
+     const global=document.querySelector('[data-global-setting="'+key+'"]'),local=document.querySelector('#block-1 [data-sheet-setting="'+key+'"]');
+     flip(global,true);flip(local,false);
+     const mixed=allPapers();
+     flip(global,true);
+     const after=allPapers();
+     if(after[0]!==cover||after[1]===mixed[1]||after.slice(2).some((el,i)=>el!==mixed[i+2]))throw Error('Global redraw scope: '+key);
+    }
     const slider=document.querySelector('#block-1 .scale-control input');
     result.zoom=median([105,110,100].map(v=>time(()=>{slider.value=v;slider.dispatchEvent(new Event('input',{bubbles:true}))})));
     result.heapBytes=performance.memory?.usedJSHeapSize??null;
