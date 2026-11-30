@@ -619,7 +619,7 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// .offline-VKeOAn/embedded-wasm.mjs
+// .offline-zrSFIo/embedded-wasm.mjs
 var embedded_wasm_exports = {};
 __export(embedded_wasm_exports, {
   default: () => __wbg_init,
@@ -939,7 +939,7 @@ async function __wbg_init_once(module_or_path) {
   return __wbg_finalize_init(instance, module);
 }
 
-// .offline-VKeOAn/vector-pdf.mjs?v=2
+// .offline-zrSFIo/vector-pdf.mjs?v=2
 var fontsPromise;
 var facePromise;
 async function libraries() {
@@ -1028,7 +1028,7 @@ async function createVectorPdf(pages) {
   return pdf;
 }
 
-// .offline-VKeOAn/auto-layout.mjs?v=2
+// .offline-zrSFIo/auto-layout.mjs?v=2
 function fitViews(bounds, region, vertical) {
   const { x, y, w, h } = region, n = bounds.length, gap = n > 1 ? 5 : 0;
   if (!n) return [];
@@ -1076,7 +1076,7 @@ function chooseLayout({ w, h, top = 5, portrait, bounds, mode = "auto", hasTable
   return best;
 }
 
-// .offline-VKeOAn/callout-editor.mjs?v=2
+// .offline-zrSFIo/callout-editor.mjs?v=2
 function restoreCallouts(outer, state, svgNode2) {
   const view = outer.querySelector('[data-view="axonometry"]');
   if (!view) return;
@@ -1214,7 +1214,7 @@ function calloutBox(b, cx, cy, anchorX) {
   return { x: cx - half, y: cy - vertical, width: 2 * half, height: 2 * vertical, edge, elbow: edge + side * 9 };
 }
 
-// .offline-VKeOAn/dimension-label-layout.mjs?v=2
+// .offline-zrSFIo/dimension-label-layout.mjs?v=3
 function mapBox(b, m) {
   const p = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
   const xs = p.map((x) => x[0]), ys = p.map((x) => x[1]);
@@ -1298,7 +1298,7 @@ function resolveDimensionLabels(outer, view, engine2, svgNode2) {
   const candidates = [...view.querySelectorAll("text")].filter((t) => !t.closest('[data-edit-handle],[data-role="callout"]') && /^-?\d+(?:[.,]\d+)?$/.test(t.textContent.trim()));
   const labels = candidates.map((t) => ({ t, rect: boxInPage(t), axis: /rotate\(-?90/.test(t.getAttribute("transform") || "") ? "vertical" : "horizontal" })).filter((x) => x.rect);
   if (!labels.length) return;
-  const obstacles = [...outer.querySelectorAll('[data-role="specification"],[data-layout-view="axonometry"],[data-role="callout"]')].map(boxInPage).filter(Boolean);
+  const obstacles = [...outer.querySelectorAll('[data-role="specification"],[data-layout-view="axonometry"] > [data-view="axonometry"],[data-role="callout"]')].map(boxInPage).filter(Boolean);
   obstacles.push(...dimensionStrokes(view, pageMatrix));
   const vb = outer.viewBox.baseVal;
   let result;
@@ -1336,7 +1336,7 @@ function resolveDimensionLabels(outer, view, engine2, svgNode2) {
   else delete view.dataset.unresolvedDimensionLabels;
 }
 
-// .offline-VKeOAn/manual-dimensions.mjs?v=3cd7fc3-lines
+// .offline-zrSFIo/manual-dimensions.mjs?v=move-fix
 function manualController({ svgNode: svgNode2, engine: engine2, state, bar, root, redraw, onActivate }) {
   const tools = document.createElement("div");
   tools.className = "manual-tools";
@@ -1926,7 +1926,7 @@ var sha256 = /* @__PURE__ */ createHasher(() => new SHA256());
 // node_modules/@noble/hashes/esm/sha256.js
 var sha2562 = sha256;
 
-// .offline-VKeOAn/drawing-project.mjs?v=1
+// .offline-zrSFIo/drawing-project.mjs?v=1
 var FORMAT = "sandalwood-drawings";
 var VERSION = 1;
 var keys = ["orientation", "frame", "stamp", "front", "layout", "axonZoom", "frontZoom", "frontAngle", "offsets", "bom", "hardware", "fasteners", "chain", "baseline", "dimensions", "transparency", "manualDimensions", "calloutPositions", "addedCallouts", "deletedCallouts"];
@@ -1990,7 +1990,7 @@ function parseProject(source, hash, ids) {
   return p;
 }
 
-// .offline-VKeOAn/sheet-order.mjs
+// .offline-zrSFIo/sheet-order.mjs
 function compareBlocks(a, b) {
   const x = String(a.title ?? a.name ?? ""), y = String(b.title ?? b.name ?? "");
   const numeric = /^\d+(\.\d+)*$/;
@@ -2009,7 +2009,7 @@ function orderedBlocks(model2) {
   return [...model2.blocks ?? []].sort(compareBlocks);
 }
 
-// .offline-VKeOAn/sheet-settings.mjs
+// .offline-zrSFIo/sheet-settings.mjs
 var formats = Object.freeze({ A4: [210, 297] });
 function defaults() {
   return { format: "A4", orientation: "land", frame: false, stamp: false, bom: true, dimensions: true, baseline: true, chain: false, transparency: 85, hardware: true, fasteners: true, isoScale: 1, frontScale: 1, frontAngle: null, isoOffset: [0, 0], frontOffset: [0, 0], manualDimensions: [], callouts: [] };
@@ -2022,7 +2022,7 @@ function renderOptions(s) {
   return [s.bom ? "" : "--no-bom", s.hardware ? "" : "--no-hardware", s.fasteners ? "" : "--no-fasteners", s.chain ? "--chain" : "", s.baseline ? "--base" : "", s.frontAngle === null ? "" : "--front-angle=" + s.frontAngle, "--transparency=" + s.transparency].filter(Boolean).join(" ");
 }
 
-// .offline-VKeOAn/entry.mjs
+// .offline-zrSFIo/entry.mjs
 var sheets = document.querySelector("#sheets");
 var status = document.querySelector("#status");
 var model;
@@ -2494,6 +2494,7 @@ function mount(b) {
                 hit.onpointermove = null;
                 hit.onpointerup = null;
                 hit.onpointercancel = null;
+                draw();
               };
             });
           }
